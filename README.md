@@ -1,73 +1,103 @@
-# AIS Career Day 2027
+AIS Career Day 2027
 
-A plain HTML/CSS/JS website with no build step, ready for Vercel.
+The registration website for AIS Dubai Career Day 2027, held at the American International School Dubai on April 22, 2027.
 
-```
-index.html                     page content
-styles.css                     design and animations
-script.js                      industries, registration form, add-to-calendar
-images/                        all photos and the logo
-setup/google-apps-script.gs    collects registrations into a Google Sheet (not deployed)
-```
+Professionals use the site to learn about the event and register to share their career journeys with students — choosing their available time slots and the four classes they would like to visit.
 
-Preview: double-click `index.html`.
+Live site: https://aiscareerfair.vercel.app
 
----
+Features
+Event information — mission, career fields, what to expect, the day's schedule and FAQs
+Four-step registration form — details → availability → class selection → review, with validation at every step
+Class selection by school level — exactly one class each from Kindergarten, Elementary, Middle School and High School
+Google Sheets backend — every registration is saved as a row in one shared Google Sheet
+Automatic confirmation emails — with a queue that keeps sending when Google's daily email limit is reached
+Add to calendar — registrants can download the event straight into their calendar
+Built for scale — tested for 2,000+ registrations, with automatic retries and duplicate detection
+Spam protection — a hidden field that filters out bots
+Responsive and accessible — works on phones, tablets and desktops, with keyboard support and reduced-motion support
+Animated — page-load sequence, scroll reveals, progress bar and form transitions
+Self-contained — no frameworks, no build step and no outside services apart from Google Fonts and Google Sheets
+Tech stack
+Part	Technology
+Website	HTML, CSS, vanilla JavaScript
+Hosting	Vercel (static)
+Data storage	Google Sheets
+Backend and emails	Google Apps Script
+Fonts	Source Serif 4 and Public Sans (Google Fonts)
+Project structure
+ais-career-day/
+├── index.html                    # Page content and layout
+├── styles.css                    # Design, layout and animations
+├── script.js                     # Form logic, class lists, animations, calendar file
+├── images/
+│   ├── hero.jpg, logo.png, share.jpg, register.jpg
+│   └── industries/               # One photo per career field
+├── setup/
+│   └── google-apps-script.gs     # Paste into the Google Sheet (not deployed)
+├── .vercelignore                 # Keeps setup files and this README off the live site
+└── README.md
+How registration works
+Registrant fills in the form
+        │
+        ▼
+Website sends the data to a Google Apps Script web app
+        │
+        ├──► New row in the "Registrations" tab of the Google Sheet
+        │
+        └──► Confirmation email to the registrant
+                 (queued and sent hourly if the daily limit is reached)
+Setup
+1. Connect the Google Sheet
+Create a Google Sheet, ideally under a dedicated event account.
+Open Extensions → Apps Script, paste the contents of setup/google-apps-script.gs and save.
+Select the setup function and click Run, then allow the permissions. This creates the Registrations tab and the hourly email job.
+Go to Deploy → New deployment → Web app:
+Execute as: Me
+Who has access: Anyone
+Copy the web app URL (it ends in /exec) and paste it into line 7 of script.js:
+js
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/.../exec";
+Submit a test registration, check that the row and the email arrive, then delete the test row.
 
-## 1. Connect the registration form to ONE Google Sheet (≈10 minutes)
+If you edit the Apps Script code later, go to Deploy → Manage deployments → Edit → New version. Otherwise the website keeps using the old code.
 
-All registrations go into a single Google Sheet — each one is added as a new row. That sheet is your complete list.
+2. Deploy to Vercel
+Push the project to a GitHub repository.
+On vercel.com, choose Add New → Project and import the repository.
+Leave Framework Preset as Other and click Deploy.
 
-1. Go to https://sheets.new and name it, e.g. **Career Day 2027 Registrations**.
-   Use the account that should own the list — ideally a **school Google Workspace account** (see "2,000 registrations" below).
-2. In the sheet: **Extensions → Apps Script**. Delete what's there, paste everything from `setup/google-apps-script.gs`, click **Save**.
-3. In the function menu at the top choose **setup** → **Run**, and allow the permissions.
-   (If you see "Google hasn't verified this app": **Advanced → Go to … (unsafe)** — it's your own script.)
-   This creates the **Registrations** tab and the hourly job that sends any queued emails.
-4. **Deploy → New deployment** → gear icon → **Web app**. Execute as: **Me**. Who has access: **Anyone**. Click **Deploy** and copy the **Web app URL** (ends in `/exec`).
-5. Paste it into `script.js`, line 7:
-   `const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfy.../exec";`
-6. Test: register yourself on the site → a row appears and the confirmation email arrives. Delete the test row afterwards.
+Every push to GitHub redeploys the site automatically.
 
-**Sharing the sheet**
-Click **Share** in the sheet:
-- **Recommended:** add the organizing team by email as Editors, or set General access to your school's domain only.
-- **"Anyone with the link"** works too (set it to **Viewer**), but then anyone who gets the link can see every registrant's phone number and email. Only do this if you're comfortable with that.
+After the first deploy, update the og:image line in index.html to use the full address so link previews work:
 
-**Get notified of new registrations:** in the sheet, **Tools → Notification settings → Edit notifications → "Any changes are made"**. This doesn't use any email quota.
+html
+<meta property="og:image" content="https://your-site.vercel.app/images/hero.jpg" />
+3. Preview locally
 
-**2,000 registrations — what happens at scale**
-- Every registration is always saved, however many arrive.
-- Google limits script emails per day: **100** for a regular Gmail account, **1,500** for a Google Workspace (school) account. Above that, confirmation emails are marked **Queued** in the sheet and sent automatically within hours of the limit resetting. The "Confirmation email" column shows Sent / Queued for every row.
-- With a school account, even a rush of 2,000 in one day is fully emailed by the next day. With a personal Gmail it would take about 20 days, so use a school account.
-- If many people press submit in the same second, the website quietly retries up to 3 times.
-- Same email registering twice: both rows are kept, the second is marked "Possible duplicate".
-- If you change the script later: **Deploy → Manage deployments → Edit → Version: New version → Deploy** (otherwise the site keeps using the old code).
+No installation is needed. Open index.html in a browser.
 
-## 2. Deploy on Vercel
+Customising
+To change	Edit
+Text and sections	index.html
+Career fields, time slots, class lists	The lists at the top of script.js
+Colours and fonts	The variables at the top of styles.css
+Confirmation email wording	sendConfirmation_ in setup/google-apps-script.gs
+Sheet columns	COLUMNS in setup/google-apps-script.gs
+Capacity and limits
+Registrations: every registration is saved, however many arrive.
+Emails: Google allows 100 script emails per day on a regular Gmail account and 1,500 on Google Workspace. Above that limit, confirmations are marked Queued in the sheet and sent automatically once the limit resets.
+Busy moments: if many people submit at once, the website retries up to 3 times.
+Duplicates: a second registration with the same email is saved and marked Possible duplicate.
+Privacy and data
+Registration data is stored only in the event's Google Sheet. It is never stored on the website or on Vercel.
+The sheet contains names, emails and phone numbers. Share it only with the organizing team.
+Registrants must agree to their details being used to coordinate Career Day before they can submit.
+After the event
+Download the sheet (File → Download → Microsoft Excel) and hand it to the school team if needed.
+In Apps Script: Deploy → Manage deployments → Archive, then delete the sendQueuedEmails trigger.
+Delete the Google Sheet and empty the Drive bin.
+Remove the script's access at myaccount.google.com/connections.
+Delete the Vercel project or take the registration form offline.
 
-**Option A — GitHub (recommended)**
-1. Create a GitHub repository and upload these files.
-2. On https://vercel.com: **Add New → Project** → import the repository.
-3. Framework Preset: **Other** → **Deploy**.
-
-Every push to GitHub redeploys automatically. To use your own domain: Project → Settings → Domains.
-
-**Option B — Vercel CLI**
-```
-npm i -g vercel
-cd ais-career-day
-vercel --prod
-```
-
-## Editing
-
-- Text: `index.html`.
-- Industries, time slots, class lists: the lists at the top of `script.js`.
-- Colours: variables at the top of `styles.css`.
-
-## Images
-
-All images are in the `images/` folder — nothing depends on Wix.
-
-Link previews (WhatsApp, LinkedIn, etc.) need the full address of the preview image: once you have your Vercel link, change `content="images/hero.jpg"` in the `og:image` line of `index.html` to e.g. `content="https://your-site.vercel.app/images/hero.jpg"`.
+Built for American International School Dubai · Career Day 2027
