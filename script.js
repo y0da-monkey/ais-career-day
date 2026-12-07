@@ -25,38 +25,25 @@ const INDUSTRIES = [
   ["Government and Public Services", img("government")],
 ];
 
+// Lunch is 12:00–1:00 PM, so there is no slot then.
 const TIME_SLOTS = [
   "8:30 AM – 9:30 AM", "9:30 AM – 10:30 AM", "10:30 AM – 11:30 AM",
-  "11:30 AM – 12:30 PM", "12:30 PM – 1:30 PM", "1:30 PM – 1:50 PM",
+  "11:30 AM – 12:00 PM", "1:00 PM – 1:30 PM", "1:30 PM – 1:50 PM",
 ];
 
-const letters = (str) => str.split("");
-const gb = (girls, boys) => [
-  ...Array.from({ length: girls }, (_, i) => `G${i + 1}`),
-  ...Array.from({ length: boys }, (_, i) => `B${i + 1}`),
+// ---------- Speakers spotlight ----------
+// SAMPLE PROFILES — replace with your real speakers before launch.
+// photo: put the real photos in images/speakers/ and use e.g. "images/speakers/sara.jpg"
+// To hide the whole section, make this list empty: const SPEAKERS = [];
+const unsplash = (id) => `https://images.unsplash.com/photo-${id}?w=900&h=1100&fit=crop&crop=faces&q=80`;
+const SPEAKERS = [
+  { name: "Daniel Reyes", role: "Lead Technician, Cloud Security", years: 22, field: "Engineering and Technology", photo: unsplash("1507003211169-0a1dd7228f2d") },
+  { name: "Sara Al Mansoori", role: "Corporate Lawyer", years: 9, field: "Law and Politics", photo: unsplash("1573496359142-b8d87734a5a2") },
+  { name: "James Whitford", role: "Chief Financial Officer", years: 25, field: "Business, Finance and Entrepreneurship", photo: unsplash("1560250097-0b93528c311a") },
+  { name: "Lina Haddad", role: "Senior Product Designer", years: 11, field: "Creative Arts, Design and Fashion", photo: unsplash("1580489944761-15a19d654956") },
+  { name: "Alex Morgan", role: "Airline Operations Manager", years: 14, field: "Aviation and Aerospace", photo: unsplash("1519085360753-af0119f7cbe7") },
+  { name: "Maya Fernandes", role: "Emergency Physician", years: 15, field: "Healthcare and Medicine", photo: unsplash("1494790108377-be9c29b29330") },
 ];
-
-// Two groups, as on Wix; each level inside needs exactly one class.
-const GROUPS = [
-  { name: "kgElementary", legend: "Kindergarten + Elementary — Choose 2 classes (1 Kindergarten, 1 Elementary)", levels: [
-    { key: "kindergarten", name: "Kindergarten", grades: [["KG1", "KG1 - ", letters("AB")], ["KG2", "KG2 - ", letters("ABCDEF")]] },
-    { key: "elementary", name: "Elementary (Grades 1–5)", grades: [
-      ["Grade 1", "Grade 1 - ", letters("ABCDEF")], ["Grade 2", "Grade 2 - ", letters("ABCDEF")],
-      ["Grade 3", "Grade 3 - ", letters("ABCDE")], ["Grade 4", "Grade 4 - ", letters("ABCDE")],
-      ["Grade 5", "Grade 5 - ", letters("ABCDEF")],
-    ]},
-  ]},
-  { name: "middleHigh", legend: "Middle + High School — Choose 2 classes (1 Middle School, 1 High School)", levels: [
-    { key: "middleSchool", name: "Middle School (Grades 6–8)", grades: [
-      ["Grade 6", "Grade 6 ", gb(3, 3)], ["Grade 7", "Grade 7 ", gb(4, 3)], ["Grade 8", "Grade 8 ", gb(4, 4)],
-    ]},
-    { key: "highSchool", name: "High School (Grades 9–12)", grades: [
-      ["Grade 9", "Grade 9 ", gb(4, 5)], ["Grade 10", "Grade 10 ", gb(5, 6)],
-      ["Grade 11", "Grade 11 ", gb(5, 7)], ["Grade 12", "Grade 12 ", gb(6, 5)],
-    ]},
-  ]},
-];
-const LEVELS = GROUPS.flatMap((g) => g.levels);
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
@@ -68,22 +55,6 @@ document.getElementById("industry-grid").innerHTML = INDUSTRIES.map(
 document.getElementById("slots").innerHTML = TIME_SLOTS.map(
   (s) => `<label class="slot"><input type="checkbox" name="timeSlots" value="${s}" /><span>${s}</span></label>`
 ).join("");
-
-document.getElementById("class-levels").innerHTML = GROUPS.map((g) => `
-  <fieldset class="class-group">
-    <legend>${g.legend} <span class="req">*</span></legend>
-    ${g.levels.map((lvl) => `
-      <div class="level" data-level="${lvl.key}">
-        <p class="level-name">${lvl.name}</p>
-        ${lvl.grades.map(([gName, prefix, sections]) => `
-          <div class="grade-row">
-            <span class="grade-name">${gName}</span>
-            <div class="grade-classes">
-              ${sections.map((s) => `<label class="class-chip"><input type="radio" name="${lvl.key}" value="${prefix}${s}" aria-label="${gName} ${s}" /><span>${s}</span></label>`).join("")}
-            </div>
-          </div>`).join("")}
-      </div>`).join("")}
-  </fieldset>`).join("");
 
 // ---------- Animations ----------
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -141,7 +112,73 @@ const sectionObserver = new IntersectionObserver((entries) => {
     navLinks.forEach((a) => a.classList.toggle("current", a.getAttribute("href") === `#${e.target.id}`));
   });
 }, { rootMargin: "-45% 0px -50% 0px" });
-["top", "mission", "schedule", "careers", "faq"].forEach((id) => sectionObserver.observe(document.getElementById(id)));
+["top", "mission", "speakers", "careers", "schedule", "faq"].forEach((id) => sectionObserver.observe(document.getElementById(id)));
+
+// ---------- Speakers spotlight (crossfade "morph" between people) ----------
+(function spotlight() {
+  const section = document.getElementById("speakers");
+  if (!SPEAKERS.length) { section.remove(); document.querySelector('.site-nav a[href="#speakers"]')?.remove(); return; }
+  const media = document.getElementById("spotlight-media");
+  const text = document.getElementById("spotlight-text");
+  const thumbs = document.getElementById("spotlight-thumbs");
+  const count = document.getElementById("sp-count");
+  const pauseBtn = document.getElementById("sp-pause");
+  const DURATION = 6000;
+  let i = 0, timer = null, paused = reduceMotion;
+  const hold = { hover: false, offscreen: false, hiddenTab: false };
+
+  media.innerHTML = SPEAKERS.map((p, n) =>
+    `<img src="${esc(p.photo)}" alt="${esc(p.name)}" ${n ? 'loading="lazy"' : ""} class="${n ? "" : "active"}" />`).join("");
+  thumbs.innerHTML = SPEAKERS.map((p, n) =>
+    `<li><button type="button" aria-label="${esc(p.name)}"><img src="${esc(p.photo.replace("w=900&h=1100", "w=160&h=160"))}" alt="" loading="lazy" /><span class="bar"></span></button></li>`).join("");
+  const imgs = [...media.children];
+  const btns = [...thumbs.querySelectorAll("button")];
+
+  function render(n) {
+    const p = SPEAKERS[n];
+    text.innerHTML = `
+      <p class="sp-field">${esc(p.field)}</p>
+      <h3 class="sp-name">${esc(p.name)}</h3>
+      <p class="sp-role">${esc(p.role)}</p>
+      <p class="sp-years"><strong>${esc(p.years)}</strong> years of experience</p>`;
+    count.textContent = `${n + 1} / ${SPEAKERS.length}`;
+    imgs.forEach((im, k) => im.classList.toggle("active", k === n));
+    btns.forEach((b, k) => { b.classList.toggle("active", k === n); b.setAttribute("aria-current", k === n); });
+  }
+  function go(n) { i = (n + SPEAKERS.length) % SPEAKERS.length; render(i); restart(); }
+  function restart() {
+    clearTimeout(timer);
+    section.style.setProperty("--sp-duration", `${DURATION}ms`);
+    btns.forEach((b) => b.classList.remove("run")); void thumbs.offsetWidth;
+    if (paused || Object.values(hold).some(Boolean)) return;
+    btns[i].classList.add("run");
+    timer = setTimeout(() => go(i + 1), DURATION);
+  }
+  function setPaused(v) {
+    paused = v;
+    pauseBtn.classList.toggle("is-paused", v);
+    pauseBtn.setAttribute("aria-label", v ? "Play slideshow" : "Pause slideshow");
+    restart();
+  }
+
+  document.getElementById("sp-prev").addEventListener("click", () => go(i - 1));
+  document.getElementById("sp-next").addEventListener("click", () => go(i + 1));
+  pauseBtn.addEventListener("click", () => setPaused(!paused));
+  btns.forEach((b, k) => b.addEventListener("click", () => go(k)));
+  const spot = section.querySelector(".spotlight");
+  spot.addEventListener("mouseenter", () => { hold.hover = true; restart(); });
+  spot.addEventListener("mouseleave", () => { hold.hover = false; restart(); });
+  spot.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") go(i + 1);
+    if (e.key === "ArrowLeft") go(i - 1);
+  });
+  // only run while on screen and the tab is visible
+  new IntersectionObserver(([e]) => { hold.offscreen = !e.isIntersecting; restart(); }).observe(spot);
+  document.addEventListener("visibilitychange", () => { hold.hiddenTab = document.hidden; restart(); });
+
+  render(0);
+  setPaused(paused);
+})();
 
 // ---------- Mobile menu ----------
 const toggle = document.querySelector(".menu-toggle");
@@ -174,10 +211,39 @@ industrySelect.addEventListener("change", () => {
   otherWrap.querySelector("input").required = isOther;
 });
 
-form.addEventListener("change", (e) => {
-  const level = e.target.closest(".level");
-  if (level) level.classList.add("picked");
-  e.target.removeAttribute("aria-invalid");
+form.addEventListener("change", (e) => { e.target.removeAttribute("aria-invalid"); errorEl.textContent = ""; });
+
+// ---------- Photo: resized in the browser so uploads stay small ----------
+const MAX_PHOTO_PX = 800;
+const photoInput = document.getElementById("photo-input");
+const photoDrop = document.getElementById("photo-drop");
+let photoData = ""; // JPEG data URL
+
+photoInput.addEventListener("change", async () => {
+  const file = photoInput.files[0];
+  photoData = "";
+  photoDrop.classList.remove("has-photo", "invalid");
+  if (!file) return;
+  const status = document.getElementById("photo-status");
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { status.textContent = "Please choose a JPG or PNG image"; photoDrop.classList.add("invalid"); return; }
+  if (file.size > 20 * 1024 * 1024) { status.textContent = "That image is over 20 MB. Please choose a smaller one"; photoDrop.classList.add("invalid"); return; }
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_PHOTO_PX / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); // PNG transparency -> white
+    ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    photoData = c.toDataURL("image/jpeg", 0.85);
+    document.getElementById("photo-preview").innerHTML = `<img src="${photoData}" alt="" />`;
+    status.textContent = "Photo added. Click to change";
+    photoDrop.classList.add("has-photo");
+    errorEl.textContent = "";
+  } catch {
+    status.textContent = "That image couldn't be read. Please choose a JPG or PNG";
+    photoDrop.classList.add("invalid");
+  }
 });
 
 function showStep(n) {
@@ -220,16 +286,13 @@ function validate(n) {
           : `Check your ${fieldLabel(input).toLowerCase()}.`);
       }
     }
+    if (!photoData) { photoDrop.classList.add("invalid"); photoInput.focus(); return fail("Upload a photo of yourself."); }
   }
   if (n === 2) {
     if (!form.welcomingCeremony.value) return fail("Choose Yes or No for the welcoming ceremony.");
     if (!form.querySelectorAll('input[name="timeSlots"]:checked').length) return fail("Select at least one available time slot.");
   }
-  if (n === 4 && !form.consent.checked) return fail("Tick the box to agree to how your details will be used.");
-  if (n === 3) {
-    const missing = LEVELS.filter((l) => !form[l.key].value).map((l) => l.name.split(" (")[0]);
-    if (missing.length) return fail(`Choose 1 class for: ${missing.join(", ")}.`);
-  }
+  if (n === 3 && !form.consent.checked) return fail("Tick the box to agree to how your details and photo will be used.");
   errorEl.textContent = "";
   return true;
 }
@@ -239,6 +302,7 @@ function collect() {
   for (const [k, v] of new FormData(form)) d[k] = d[k] ? `${d[k]}, ${v}` : v;
   if (d.industry === "Other") d.industry = d.industryOther;
   delete d.industryOther;
+  d.photo = photoData.split(",")[1] || "";
   return d;
 }
 
@@ -248,9 +312,10 @@ function renderReview() {
     ["Name", `${d.firstName} ${d.lastName}`], ["Professional email", d.email], ["Mobile number", d.phone],
     ["Industry / field", d.industry], ["Job title", d.jobTitle], ["Company / organization", d.organization],
     ["LinkedIn", d.linkedin], ["Welcoming ceremony", d.welcomingCeremony], ["Available time slots", d.timeSlots],
-    ["Classes", LEVELS.map((l) => d[l.key]).join(", ")],
   ].filter(([, v]) => v);
-  document.getElementById("review").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  document.getElementById("review").innerHTML =
+    `<dt>Photo</dt><dd><img class="review-photo" src="${photoData}" alt="Your photo" /></dd>` +
+    rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
 }
 
 btnNext.addEventListener("click", () => validate(current) && showStep(current + 1));
@@ -281,7 +346,7 @@ async function sendRegistration(d) {
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (current !== steps.length || !validate(4)) return;
+  if (current !== steps.length || !validate(3)) return;
   if (!GOOGLE_SCRIPT_URL) return fail("Registration isn't connected yet. The site owner needs to add the Google Script link in script.js.");
 
   const d = collect();

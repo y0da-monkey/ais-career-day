@@ -35,6 +35,7 @@
       <nav id="site-nav" class="site-nav" aria-label="Main">
         <a href="#top">Home</a>
         <a href="#mission">Mission &amp; Impact</a>
+        <a href="#speakers">Speakers</a>
         <a href="#careers">Career Possibilities</a>
         <a href="#schedule">Schedule</a>
         <a href="#faq">FAQ</a>
@@ -85,6 +86,29 @@
       </div>
     </section>
 
+    <!-- Speakers spotlight -->
+    <section class="section speakers" id="speakers" aria-roledescription="carousel" aria-label="Featured speakers">
+      <div class="container">
+        <div class="speakers-head reveal">
+          <h2 class="section-title">Meet Our Speakers</h2>
+          <p>Professionals from across Dubai sharing their journeys with our students.</p>
+        </div>
+        <div class="spotlight reveal">
+          <div class="spotlight-media" id="spotlight-media"></div>
+          <div class="spotlight-body">
+            <div class="spotlight-text" id="spotlight-text" aria-live="polite"></div>
+            <div class="spotlight-controls">
+              <button type="button" class="sp-btn" id="sp-prev" aria-label="Previous speaker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <span class="sp-count" id="sp-count"></span>
+              <button type="button" class="sp-btn" id="sp-next" aria-label="Next speaker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+              <button type="button" class="sp-btn sp-pause" id="sp-pause" aria-label="Pause slideshow"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M7 5l12 7-12 7z"/></svg></button>
+            </div>
+            <ul class="spotlight-thumbs" id="spotlight-thumbs" aria-label="Choose a speaker"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Industries -->
     <section class="section industries" id="careers">
       <div class="container">
@@ -131,8 +155,9 @@
           <li class="reveal"><time>8:30 – 9:30 AM</time><strong>Session 1</strong></li>
           <li class="reveal"><time>9:30 – 10:30 AM</time><strong>Session 2</strong></li>
           <li class="reveal"><time>10:30 – 11:30 AM</time><strong>Session 3</strong></li>
-          <li class="reveal"><time>11:30 AM – 12:30 PM</time><strong>Session 4</strong></li>
-          <li class="reveal"><time>12:30 – 1:30 PM</time><strong>Session 5</strong></li>
+          <li class="reveal"><time>11:30 AM – 12:00 PM</time><strong>Session 4</strong></li>
+          <li class="reveal highlight"><time>12:00 – 1:00 PM</time><strong>Lunch</strong></li>
+          <li class="reveal"><time>1:00 – 1:30 PM</time><strong>Session 5</strong></li>
           <li class="reveal"><time>1:30 – 1:50 PM</time><strong>Session 6</strong></li>
         </ol>
       </div>
@@ -149,8 +174,8 @@
           <p class="intro reveal">We invite professionals to join AIS Dubai Career Day 2027 and share their knowledge and experiences with our students.</p>
           <ol class="steps">
             <li class="reveal"><strong>Complete the registration form</strong><span>Share your contact details and your industry or professional field.</span></li>
-            <li class="reveal"><strong>Select your availability</strong><span>Select all the time slots when you are available, and choose four classes: one each from kindergarten, elementary, middle school and high school.</span></li>
-            <li class="reveal"><strong>Receive your schedule</strong><span>Our school team will review your availability and arrange classroom rotations and personalized schedules accordingly.</span></li>
+            <li class="reveal"><strong>Select your availability</strong><span>Select all the time slots when you are available to participate.</span></li>
+            <li class="reveal"><strong>Receive your classes</strong><span>Our school team will review your availability, arrange your classroom rotations and email you the classes you will visit.</span></li>
           </ol>
           <a href="#register" class="btn btn-gold reveal">Register</a>
         </div>
@@ -175,8 +200,7 @@
           <ol class="stepper" aria-label="Registration progress">
             <li class="active"><span class="stepper-count">Step 1</span>Your details</li>
             <li><span class="stepper-count">Step 2</span>Availability</li>
-            <li><span class="stepper-count">Step 3</span>Classes</li>
-            <li><span class="stepper-count">Step 4</span>Review</li>
+            <li><span class="stepper-count">Step 3</span>Review</li>
           </ol>
 
           <form id="reg-form" novalidate>
@@ -201,6 +225,14 @@
                 <label class="field">Company / organization <span class="opt">optional</span><input name="organization" type="text" maxlength="100" autocomplete="organization" /></label>
               </div>
               <label class="field">LinkedIn profile <span class="opt">optional</span><input name="linkedin" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/your-name" /></label>
+              <div class="field photo-field">
+                <span class="group-label" id="photo-label">Your photo <span class="req">*</span></span>
+                <label class="photo-drop" id="photo-drop">
+                  <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" aria-labelledby="photo-label" />
+                  <span class="photo-preview" id="photo-preview" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+                  <span class="photo-text"><strong id="photo-status">Upload a photo</strong><span>A clear, professional head-and-shoulders photo. JPG or PNG.</span></span>
+                </label>
+              </div>
             </fieldset>
 
             <!-- Step 2 -->
@@ -222,26 +254,12 @@
 
             <!-- Step 3 -->
             <fieldset class="step" data-step="3" hidden>
-              <legend class="step-title">Class Selection Guidelines</legend>
-              <p class="step-intro">To help us coordinate your participation and arrange classroom visits, please select four classes total, one each from kindergarten, elementary, middle school, and high school</p>
-              <ul class="guide-list">
-                <li>Kindergarten: 1 class.</li>
-                <li>Elementary (Grades 1–5): 1 class.</li>
-                <li>Middle School (Grades 6–8): 1 class.</li>
-                <li>High School (Grades 9–12): 1 class.</li>
-              </ul>
-              <p class="hint"><strong>G represents girls' classes; B represents boys' classes for middle and high school only.<br />Example: KG1 A | Grade 2 B | Grade 7 G2 | Grade 12 B1.</strong></p>
-              <div id="class-levels"></div>
-            </fieldset>
-
-            <!-- Step 4 -->
-            <fieldset class="step" data-step="4" hidden>
               <legend class="step-title">Review your registration</legend>
               <p class="step-intro">Check your details before you complete your registration. You can go back to change anything.</p>
               <dl class="review" id="review"></dl>
-              <label class="consent"><input type="checkbox" name="consent" value="Yes" required /><span>I agree that AIS Dubai may use the details above to coordinate my participation in Career Day 2027. <span class="req">*</span></span></label>
+              <label class="consent"><input type="checkbox" name="consent" value="Yes" required /><span>I agree that AIS Dubai may use the details and photo above to coordinate my participation in Career Day 2027. <span class="req">*</span></span></label>
             </fieldset>
-            <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+            <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="hp_x7" tabindex="-1" autocomplete="new-password" data-lpignore="true" data-1p-ignore /></label></div>
 
             <p class="form-error" role="alert" aria-live="assertive"></p>
             <div class="form-nav">
@@ -254,7 +272,7 @@
           <div class="success" id="success" hidden tabindex="-1">
             <svg class="success-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
             <h3>Thank you, <span id="success-name"></span>!</h3>
-            <p>Your registration for AIS Career Day 2027 has been received. You will receive an automated email shortly.</p>
+            <p>Your registration for AIS Career Day 2027 has been received. You will receive an automated email shortly, and the school team will email your class assignments once they are confirmed.</p>
             <button type="button" class="btn btn-primary" id="add-calendar">Add to calendar</button>
           </div>
         </div>
@@ -271,12 +289,12 @@
             <p>No. Please select all the time slots when you are available — you may select multiple. Your selections indicate your availability and do not represent confirmed session assignments. The school team will coordinate the final schedule.</p>
           </details>
           <details class="reveal">
-            <summary>How many classes will I visit?</summary>
-            <p>Four classes total, one each from kindergarten, elementary (grades 1–5), middle school (grades 6–8) and high school (grades 9–12).</p>
+            <summary>How do I find out which classes I will visit?</summary>
+            <p>The school team will review your availability, choose your classes and email them to you once they are confirmed.</p>
           </details>
           <details class="reveal">
-            <summary>What do G and B mean in the class names?</summary>
-            <p>G represents girls' classes; B represents boys' classes, for middle and high school only.</p>
+            <summary>Is there a lunch break?</summary>
+            <p>Yes. Lunch is from 12:00 to 1:00 PM.</p>
           </details>
           <details class="reveal">
             <summary>When is the welcoming ceremony?</summary>
