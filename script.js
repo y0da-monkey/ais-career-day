@@ -17,6 +17,7 @@ const INDUSTRIES = [
   ["Law and Politics", img("law")],
   ["Media, Communications and Journalism", img("media")],
   ["Hospitality, Tourism and Retail", img("hospitality")],
+  ["Cuisine and Culinary Arts", img("cuisine")],
   ["Business, Finance and Entrepreneurship", img("business")],
   ["Creative Arts, Design and Fashion", img("creative")],
   ["Science and Environmental Studies", img("science")],
@@ -31,19 +32,6 @@ const TIME_SLOTS = [
   "11:30 AM – 12:00 PM", "1:00 PM – 1:30 PM", "1:30 PM – 1:50 PM",
 ];
 
-// ---------- Speakers spotlight ----------
-// SAMPLE PROFILES — replace with your real speakers before launch.
-// photo: put the real photos in images/speakers/ and use e.g. "images/speakers/sara.jpg"
-// To hide the whole section, make this list empty: const SPEAKERS = [];
-const unsplash = (id) => `https://images.unsplash.com/photo-${id}?w=900&h=1100&fit=crop&crop=faces&q=80`;
-const SPEAKERS = [
-  { name: "Daniel Reyes", role: "Lead Technician, Cloud Security", years: 22, field: "Engineering and Technology", photo: unsplash("1507003211169-0a1dd7228f2d") },
-  { name: "Sara Al Mansoori", role: "Corporate Lawyer", years: 9, field: "Law and Politics", photo: unsplash("1573496359142-b8d87734a5a2") },
-  { name: "James Whitford", role: "Chief Financial Officer", years: 25, field: "Business, Finance and Entrepreneurship", photo: unsplash("1560250097-0b93528c311a") },
-  { name: "Lina Haddad", role: "Senior Product Designer", years: 11, field: "Creative Arts, Design and Fashion", photo: unsplash("1580489944761-15a19d654956") },
-  { name: "Alex Morgan", role: "Airline Operations Manager", years: 14, field: "Aviation and Aerospace", photo: unsplash("1519085360753-af0119f7cbe7") },
-  { name: "Maya Fernandes", role: "Emergency Physician", years: 15, field: "Healthcare and Medicine", photo: unsplash("1494790108377-be9c29b29330") },
-];
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
@@ -112,73 +100,7 @@ const sectionObserver = new IntersectionObserver((entries) => {
     navLinks.forEach((a) => a.classList.toggle("current", a.getAttribute("href") === `#${e.target.id}`));
   });
 }, { rootMargin: "-45% 0px -50% 0px" });
-["top", "mission", "speakers", "careers", "schedule", "faq"].forEach((id) => sectionObserver.observe(document.getElementById(id)));
-
-// ---------- Speakers spotlight (crossfade "morph" between people) ----------
-(function spotlight() {
-  const section = document.getElementById("speakers");
-  if (!SPEAKERS.length) { section.remove(); document.querySelector('.site-nav a[href="#speakers"]')?.remove(); return; }
-  const media = document.getElementById("spotlight-media");
-  const text = document.getElementById("spotlight-text");
-  const thumbs = document.getElementById("spotlight-thumbs");
-  const count = document.getElementById("sp-count");
-  const pauseBtn = document.getElementById("sp-pause");
-  const DURATION = 6000;
-  let i = 0, timer = null, paused = reduceMotion;
-  const hold = { hover: false, offscreen: false, hiddenTab: false };
-
-  media.innerHTML = SPEAKERS.map((p, n) =>
-    `<img src="${esc(p.photo)}" alt="${esc(p.name)}" ${n ? 'loading="lazy"' : ""} class="${n ? "" : "active"}" />`).join("");
-  thumbs.innerHTML = SPEAKERS.map((p, n) =>
-    `<li><button type="button" aria-label="${esc(p.name)}"><img src="${esc(p.photo.replace("w=900&h=1100", "w=160&h=160"))}" alt="" loading="lazy" /><span class="bar"></span></button></li>`).join("");
-  const imgs = [...media.children];
-  const btns = [...thumbs.querySelectorAll("button")];
-
-  function render(n) {
-    const p = SPEAKERS[n];
-    text.innerHTML = `
-      <p class="sp-field">${esc(p.field)}</p>
-      <h3 class="sp-name">${esc(p.name)}</h3>
-      <p class="sp-role">${esc(p.role)}</p>
-      <p class="sp-years"><strong>${esc(p.years)}</strong> years of experience</p>`;
-    count.textContent = `${n + 1} / ${SPEAKERS.length}`;
-    imgs.forEach((im, k) => im.classList.toggle("active", k === n));
-    btns.forEach((b, k) => { b.classList.toggle("active", k === n); b.setAttribute("aria-current", k === n); });
-  }
-  function go(n) { i = (n + SPEAKERS.length) % SPEAKERS.length; render(i); restart(); }
-  function restart() {
-    clearTimeout(timer);
-    section.style.setProperty("--sp-duration", `${DURATION}ms`);
-    btns.forEach((b) => b.classList.remove("run")); void thumbs.offsetWidth;
-    if (paused || Object.values(hold).some(Boolean)) return;
-    btns[i].classList.add("run");
-    timer = setTimeout(() => go(i + 1), DURATION);
-  }
-  function setPaused(v) {
-    paused = v;
-    pauseBtn.classList.toggle("is-paused", v);
-    pauseBtn.setAttribute("aria-label", v ? "Play slideshow" : "Pause slideshow");
-    restart();
-  }
-
-  document.getElementById("sp-prev").addEventListener("click", () => go(i - 1));
-  document.getElementById("sp-next").addEventListener("click", () => go(i + 1));
-  pauseBtn.addEventListener("click", () => setPaused(!paused));
-  btns.forEach((b, k) => b.addEventListener("click", () => go(k)));
-  const spot = section.querySelector(".spotlight");
-  spot.addEventListener("mouseenter", () => { hold.hover = true; restart(); });
-  spot.addEventListener("mouseleave", () => { hold.hover = false; restart(); });
-  spot.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") go(i + 1);
-    if (e.key === "ArrowLeft") go(i - 1);
-  });
-  // only run while on screen and the tab is visible
-  new IntersectionObserver(([e]) => { hold.offscreen = !e.isIntersecting; restart(); }).observe(spot);
-  document.addEventListener("visibilitychange", () => { hold.hiddenTab = document.hidden; restart(); });
-
-  render(0);
-  setPaused(paused);
-})();
+["top", "mission", "careers", "schedule", "faq"].forEach((id) => sectionObserver.observe(document.getElementById(id)));
 
 // ---------- Mobile menu ----------
 const toggle = document.querySelector(".menu-toggle");
